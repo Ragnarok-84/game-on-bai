@@ -26,7 +26,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 <style>
 .top{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 20px;margin-bottom:14px}
 .top h1{font-size:clamp(30px,4.6vw,46px);font-weight:800}.top p{margin:0;color:var(--mut)}
-.top .who{color:var(--ink);font-size:clamp(18px,2.2vw,22px);font-weight:700;margin:2px 0}.top .who:empty{display:none}
+
 .console{background:var(--nav);border-radius:28px;padding:14px 14px 16px;box-shadow:0 10px 0 #142a3f,0 18px 40px rgba(20,50,80,.25)}
 .hud{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;color:#d7e9f7;font-weight:600;font-size:15px;padding:0 6px 10px}
 .hud b{color:#fff;font-variant-numeric:tabular-nums}.hud .pw{color:#ffc93c;font-weight:800}.hud .sp{flex:1}
@@ -49,7 +49,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 @media (pointer:coarse){.pad .keys{display:none}}
 </style>
 <section class="band"><div class="wrap">
-  <div class="top"><div><h1 id="gTitle">Game ôn bài</h1><p class="who" id="gWho"></p><p id="gSub">Hết năng lượng thì trả lời câu hỏi để nạp, rồi chạy tiếp tới lá cờ.</p></div></div>
+  <div class="top"><div><h1 id="gTitle">Game ôn bài</h1><p id="gSub">Hết năng lượng thì trả lời câu hỏi để nạp, rồi chạy tiếp tới lá cờ.</p></div></div>
   <div class="console" id="stage">
     <div class="hud">
       <span>Màn <b id="hLv">1</b></span>
@@ -372,7 +372,7 @@ function showInfo(){const{cfg,errs}=formCfg();const el=$('#qInfo');
   el.innerHTML=`Đọc được ${cfg.q.length} câu hỏi`+(errs.length?` · ${errs.length} câu cần sửa<ul>${errs.slice(0,6).map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`:(cfg.q.length?' ✓':''));
   store.set('qg_q',F.q.value);store.set('qg_t',F.title.value);store.set('qg_n',F.teacher.value);store.set('qg_s',F.sheet.value);store.set('qg_c',F.cheer.value);store.set('qg_b',F.base.value);
   for(const k of['min','gain','max'])store.set('qg_'+k,F[k].value);store.set('qg_d',String(cfg.d));
-  if(!student){$('#gTitle').textContent=cfg.t;$('#gWho').textContent=cfg.n?'Giáo viên: '+cfg.n:'Giáo viên: (điền tên ở ô “Tên thầy/cô” bên dưới)'}}
+  if(!student){$('#gTitle').textContent=cfg.t}}
 document.querySelector('#setup').addEventListener('input',showInfo);showInfo();
 
 $('#bLink').addEventListener('click',async()=>{const{cfg}=formCfg();const out=$('#out');out.classList.add('on');
@@ -691,14 +691,14 @@ function frame(now){requestAnimationFrame(frame);
 (async()=>{
   const m=location.hash.match(/^#d=([A-Za-z0-9_\-]+)/)||location.search.match(/[?&]d=([A-Za-z0-9_\-]+)/);
   const sp=new URLSearchParams(location.search),sid=sheetIdOf(sp.get('sheet')||'');
-  if(sid){student=true;$('#setup').hidden=true;$('#guide').hidden=true;$('#tryBox').hidden=true;$('#gTitle').textContent='Đang tải bài…';$('#gWho').textContent='';$('#gSub').textContent='Chờ một chút nhé.';
+  if(sid){student=true;$('#setup').hidden=true;$('#guide').hidden=true;$('#tryBox').hidden=true;$('#gTitle').textContent='Đang tải bài…';$('#gSub').textContent='Chờ một chút nhé.';
     requestAnimationFrame(frame);
     try{const r=await loadSheet(sid,sp.get('bai')||'');cfg=r.cfg;if(!cfg.q.length)throw new Error(`Bài “${r.name}” chưa có câu hỏi nào hợp lệ. Em báo thầy/cô kiểm tra lại nhé.`)}
     catch(e){$('#gTitle').textContent='Chưa mở được bài';$('#gSub').textContent=e.message;return}
-    $('#gTitle').textContent=cfg.t;$('#gWho').textContent=cfg.n?'Giáo viên: '+cfg.n:'';$('#gSub').textContent=`Chơi ${cfg.m} phút · ${cfg.q.length} câu hỏi`;document.title=cfg.t;openStart();return}
+    $('#gTitle').textContent=cfg.t;$('#gSub').textContent=`Chơi ${cfg.m} phút · ${cfg.q.length} câu hỏi`;document.title=cfg.t;openStart();return}
   if(m){try{cfg=await decode(m[1]);student=true}catch(e){cfg=null}}
   if(student){$('#setup').hidden=true;$('#guide').hidden=true;$('#tryBox').hidden=true;
-    $('#gTitle').textContent=cfg.t;$('#gWho').textContent=cfg.n?'Giáo viên: '+cfg.n:'';$('#gSub').textContent=`Chơi ${cfg.m} phút · ${cfg.q.length} câu hỏi`;document.title=cfg.t;openStart()}
+    $('#gTitle').textContent=cfg.t;$('#gSub').textContent=`Chơi ${cfg.m} phút · ${cfg.q.length} câu hỏi`;document.title=cfg.t;openStart()}
   else{cfg=formCfg().cfg;if(m)$('#gSub').textContent='Link này bị lỗi hoặc thiếu. Hãy xin thầy/cô gửi lại link.'}
   requestAnimationFrame(frame);
 })();
