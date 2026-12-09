@@ -1174,7 +1174,9 @@ function smilingCloud(x,y,s,t){
   c.restore();
 }
 
+const worldArt=Array.from({length:5},(_,i)=>{const im=new Image();im.src='assets/world-'+(i+1)+'.svg';return im;});
 function drawWorldBG(W,cam,t,isBonus){
+  const art=worldArt[W.id-1];if(!isBonus&&art&&art.complete&&art.naturalWidth){c.drawImage(art,0,0,VW,VH);return;}
   if(isBonus){
     const gr=c.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#ffc8dd');gr.addColorStop(1,'#fff0f6');
     c.fillStyle=gr;c.fillRect(0,0,VW,VH);
