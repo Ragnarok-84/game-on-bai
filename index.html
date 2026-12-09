@@ -1863,7 +1863,18 @@
           off() { if (!timer) return; clearInterval(timer); timer = 0; const g = out; out = null; try { g.gain.cancelScheduledValues(AC.currentTime); g.gain.setValueAtTime(g.gain.value, AC.currentTime); g.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.25); setTimeout(() => { try { g.disconnect() } catch (e) { } }, 400) } catch (e) { } }
         };
       })();
-      function musSync() { (music && !document.hidden && !(G && G.state === 'end')) ? MUS.on() : MUS.off() }
+      /* Songs per world (1 Kẹo bông, 2 Rừng cam, 3 Hoàng hôn, 4 Mây, 5 Lâu đài Boss), files in music/. A missing file falls back to the built-in tune. */
+      const SONGS = ["Nàng Thơ.mp3", "Nói Nhỏ Em Nghe.mp3", "Giữ Anh Cho Ngày Hôm Qua.mp3", "MỘT NGÀY NÀO ĐÓ.mp3", "Đoạn Kết Mới (Piano Version).mp3"];
+      const bgm = new Audio(); bgm.loop = true; bgm.preload = 'none'; bgm.volume = .45;
+      let bgmLvl = 0; const bgmBad = {};
+      bgm.addEventListener('error', () => { if (bgmLvl && bgm.getAttribute('src')) { bgmBad[bgmLvl] = 1; musSync() } });
+      function musSync() {
+        const want = music && !document.hidden && !(G && G.state === 'end'), lvl0 = G ? G.lvl : 1, lvl = typeof worldId === 'function' ? worldId(lvl0) : lvl0;
+        if (!want) { MUS.off(); bgm.pause(); return }
+        if (bgmBad[lvl]) { bgm.pause(); MUS.on(); return }
+        MUS.off(); if (bgmLvl !== lvl) { bgmLvl = lvl; bgm.src = 'music/' + encodeURIComponent(SONGS[lvl - 1] || '') }
+        const pr = bgm.play(); if (pr) pr.catch(() => { })
+      }
       function musBtn() { const b = $('#bMus'); b.classList.toggle('on', music); b.setAttribute('aria-pressed', music); b.title = music ? 'Tắt nhạc nền' : 'Bật nhạc nền' }
       musBtn();
       $('#bMus').addEventListener('click', () => { music = !music; store.set('qg_mus', music ? '1' : '0'); if (music) { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)() } catch (e) { } } musBtn(); musSync() });
@@ -2313,7 +2324,7 @@
           if (G.state !== 'play') return; if (G.stageOk < paceNum(cfg.need, 5, 1, 30)) { p.x = L.fx * T - 2; p.vx = 0; askQ(false); return; }
           G.state = 'clear'; G.transitionAt = performance.now(); G.score += 500; G.tip = TIPS[Math.floor(Math.random() * TIPS.length)]; G.fb = [];
           [660, 880, 1100].forEach((f, i) => setTimeout(() => beep(f, 0.14, 'triangle'), i * 110));
-          const current = G; setTimeout(async () => { if (G !== current || G.state !== 'clear') return; const next = G.lvl + 1; const t = Date.now(); let ready = await getArt(worldId(next), artPortrait()).promise; if (!ready) ready = await getArt(worldId(next), artPortrait()).promise; if (G !== current || G.state !== 'clear') return; G.endAt += Date.now() - t; G.lvl = next; G.stageOk = 0; G.nextQuiz = G.tick + paceNum(cfg.gap, 15, 5, 120) * 60; G.L = genLevel(next, cfg.d); G.p = newPlayer(G.big, G.L); G.cam = 0; G.parts = []; G.state = 'play'; if (next < 5) getArt(worldId(next + 1), G.L.art.tall); }, 2200);
+          const current = G; setTimeout(async () => { if (G !== current || G.state !== 'clear') return; const next = G.lvl + 1; const t = Date.now(); let ready = await getArt(worldId(next), artPortrait()).promise; if (!ready) ready = await getArt(worldId(next), artPortrait()).promise; if (G !== current || G.state !== 'clear') return; G.endAt += Date.now() - t; G.lvl = next; musSync(); G.stageOk = 0; G.nextQuiz = G.tick + paceNum(cfg.gap, 15, 5, 120) * 60; G.L = genLevel(next, cfg.d); G.p = newPlayer(G.big, G.L); G.cam = 0; G.parts = []; G.state = 'play'; if (next < 5) getArt(worldId(next + 1), G.L.art.tall); }, 2200);
         }
       }
 
