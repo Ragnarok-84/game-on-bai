@@ -1281,6 +1281,7 @@ function scenery(W,cam,t){
  }
 }
 
+const femaleHero=new Image();femaleHero.src='data:image/webp;base64,UklGRjgEAABXRUJQVlA4WAoAAAAQAAAAIwAAJQAAQUxQSCYCAAABkHVtkyHJ2r9Y27Zt27yzvVe2bdu2bdu2bdvblREVF12TNYqICYBvIiJEhpSucOkcMcImffdDb/463063Txg6yQrUX7l/3StVdcVVvZwnFOKNevLLVVVlFhFh1iMxfNFCdUXY00vcFtH8VPrHhllELFi+nJ+X36r0M9ewL3ZV3xSwSHxVDfvwZNbRFo3U8WDxyWoagUIY7SH+3WO1YdkzlFjbwTb7czXM7Eu0uRVqvJbQ0FupbRInRSsOBb2ZA7Z9h6J+qOyC9ex/e5+yMSyqroWrA0A2HVU54DhGd2z8JcwiwiK6Pj6sk55Wx6jqhripdngwixkbAz7Tzb//dPuCLrEq3WUOEmH3aBKQFQHJUkcDSj5UwywerPVBZAMigFIv+MqGbdYQkCQhKAQQIcpcMU4Qe0mge5GmF05mA4UAIsqyQW2EWX5+Ftad8WETBZUWPxIrFjGO+VbaAkRRkOC02rFhY3RNFBB5gQi5P4gXexrDbDhQxwZA2qfqCgebIHWVjdEHyWBDqLrl9d8AM/8JsPyYe+n5a5cN/69rBQKytP8p8m3iF9HzceOlSDNJ2ZHPRWBNwFRhvVT/q+iJWAAS7H4bMP9K2gEZPrKjF6YZIx8zAYR4ZR7/GRuNfJT87Ti6fbo45nc1AERRSpaNQgQispisjuNe3CaBAD/OBIAIAAFEsNyjqvr5qAZXgS3BtuKyPQf2jc3dbt7WjQMTWlkTQFGjIDQBVlA4IOwBAACQCgCdASokACYAPw16rFAsKKQirjgOYYAhiWwAuzPBgFHKba+7L/QA/QDrRPKjaLA1eWZpmGfCBk56WYZDgzMm2IQoUyMgdHsR8wjs6/xQg6nx4UMkGjdk0ugN0ngA/stZAfUZ/xdmdxfgFpiFb6Nl5h4w6i5l/Kwi43C3bf0v7i7f0TBYSbB+lMlQINrUrXe38/WX1//8ekKXOfMz5pusdW3w/QeqF/CIOCQOVk0J8hChR47WaJJkcrWS+v5KbcDQL/yyHqMSXaxUWNL5njaJQTTZ/u0FCJhmIbAWsLOZNJiUUVHLtng2Jwlk2DOIz324T8M7bw0C34zD76YPWTnbaSLoj5g/2JNsk2qBfOiskV5wQZiAu37OTBlDs2q0mgtiyfaPxr/EOzGOoNPK4dBMDvlZA7wFph08F+qBKADGTQeKJxKYpc+ed5VyMHNZ9P/+mXR6K0D6DLze4z5SL0/8Gty2Jr/1B5WMD3XHf/Ygw0MdLKknZs2bE7fAabi1BZsiPxaR/hhvXcbj/j4YMqzZyG0sOn25zXmwvqCjknvjc9ZCHFSb58T9WymA9nRX8icsXy6+5152vRHz7Z9ltbUVdOavrVD+/zTIhCwAeXMuquNfsAadDTiIu17c8UJL33/js5d8+/scmJnYAAA=';
 function drawHero(x,y,dir,col,t,run,air,sc,fire,shield,magnet){
   c.save();c.translate(Math.round(x+13),Math.round(y));
   // Magnet aura
@@ -1294,6 +1295,7 @@ function drawHero(x,y,dir,col,t,run,air,sc,fire,shield,magnet){
     c.beginPath();c.arc(0,18*sc,26*sc,0,7);c.fill();c.stroke();
   }
   c.scale(dir*sc,sc);
+  if(femaleHero.complete&&femaleHero.naturalWidth){c.translate(0,36);if(run&&!air)c.rotate(Math.sin(t*.45)*.09);c.drawImage(femaleHero,-22,-44,44,44);c.restore();return;}
   const sw=run&&!air?Math.sin(t*0.45)*5.5:0;
   // Legs
   c.fillStyle='#2b2d42';rr(-9+sw,27,8,9,3);c.fill();rr(1-sw,27,8,9,3);c.fill();
