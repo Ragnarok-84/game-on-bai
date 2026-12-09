@@ -784,7 +784,11 @@ function genBonus(){
 const K={l:false,r:false,j:false,jBuf:0};
 const demo={L:genLevel(1,0),cam:0};
 let color=COLS[0];
-const openM=id=>$(id).classList.add('on'),closeM=id=>$(id).classList.remove('on');
+const openM=id=>{const m=$(id),fe=document.fullscreenElement||document.webkitFullscreenElement;
+  /* if only part of the page is fullscreen, move the dialog inside it so it is visible */
+  if(fe&&fe!==document.documentElement&&fe!==document.body&&!fe.contains(m))fe.appendChild(m);
+  else if(!fe&&m.parentNode!==document.body)document.body.appendChild(m);
+  m.classList.add('on')},closeM=id=>$(id).classList.remove('on');
 
 function openStart(){
   if(!student&&cfgSrc==='form')cfg=formCfg().cfg;
@@ -1665,5 +1669,5 @@ function frame(now){
 })();
 }
 </script>
-<div style="position:fixed;bottom:2px;right:6px;font:10px sans-serif;color:#64748b;pointer-events:none">PNG build 20261209-2</div></body>
+<div style="position:fixed;bottom:2px;right:6px;font:10px sans-serif;color:#64748b;pointer-events:none;z-index:70">build 20261209-3 · fullscreen</div></body>
 </html>
