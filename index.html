@@ -208,7 +208,7 @@ pre{background:var(--field);border:2px solid var(--line);border-radius:12px;padd
 @media(max-width:480px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .wr{font-size:14.5px;color:var(--mut);max-height:160px;overflow:auto}.wr li{margin:3px 0}
 .status{font-size:14px;font-weight:700;margin:8px 0}
-@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){body.playing{overflow:hidden}body.playing #stage{position:fixed;inset:0;z-index:20;padding:0;background:#18283f}body.playing #stage .console{height:100dvh;padding:3px;border-radius:0;display:flex;flex-direction:column}body.playing #stage .screen{flex:1;min-height:0;border:0}body.playing #stage canvas{width:100%;height:100%;object-fit:contain}body.playing #stage .pad{position:absolute;bottom:8px;left:12px;right:12px;opacity:.78;z-index:2}body.playing #stage .pad .small{display:none}body.playing #stage .hud{padding:2px;gap:4px;font-size:11px}}</style>
+@media (pointer:coarse) and (orientation:landscape) and (max-height:600px){body.playing{overflow:hidden}body.playing #stage{position:fixed;inset:0;z-index:20;padding:0;background:#18283f}body.playing #stage .console{height:100dvh;padding:3px;border-radius:0;display:flex;flex-direction:column}body.playing #stage .screen{flex:1;min-height:0;border:0}body.playing #stage canvas{width:100%;height:100%;object-fit:contain}body.playing #stage .pad{position:absolute;bottom:8px;left:12px;right:12px;opacity:.78;z-index:2}body.playing #stage .pad .small{display:none}body.playing #stage .hud{padding:2px;gap:4px;font-size:11px}}@media (pointer:coarse){.pad .mv{display:flex}.pad button{touch-action:none;min-height:44px}.screen canvas{touch-action:none}.pad{flex-wrap:wrap}} @media (pointer:coarse) and (orientation:portrait){#stage .console{padding:6px}#stage .hud{flex-wrap:wrap}#stage .screen canvas{width:100%;height:auto;aspect-ratio:960/520}} </style>
 </head>
 <body>
 
@@ -1174,9 +1174,18 @@ function smilingCloud(x,y,s,t){
   c.restore();
 }
 
-const worldArt=Array.from({length:5},(_,i)=>{const im=new Image();im.src='assets/world-'+(i+1)+'.svg';return im;});
+const worldArt=[["Phong cảnh kẹo ngọt pastel mộng mơ-1.png","Xứ sở kẹo ngọt kỳ diệu-1.png"],["Khu rừng cam tươi sáng bên thác nước-2.png","Phong cảnh rừng cam chanh kỳ ảo-3.png"],["Hẻm Núi Hoàng Hôn Ngọt Ngào-4.png","Hẻm núi hoàng hôn rực rỡ đầy quả mọng-3.png"],["Vương quốc lâu đài giữa mây trời-4.png","Vương quốc mây cầu vồng kỳ ảo-5.png"],["Lâu đài neon giữa tiệc pháo hoa-5.png"]].map(paths=>paths.map(path=>{const im=new Image();im.src='./'+encodeURIComponent(path);return im;}));
+const touchLayout=()=>matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1100;
 function drawWorldBG(W,cam,t,isBonus){
-  const art=worldArt[W.id-1];if(!isBonus&&art&&art.complete&&art.naturalWidth){c.drawImage(art,0,0,VW,VH);return;}
+  const portrait=touchLayout()&&innerHeight>innerWidth;
+  const loaded=(worldArt[W.id-1]||[]).filter(im=>im.complete&&im.naturalWidth>0);
+  const art=loaded.sort((a,b)=>portrait?a.naturalWidth/a.naturalHeight-b.naturalWidth/b.naturalHeight:b.naturalWidth/b.naturalHeight-a.naturalWidth/a.naturalHeight)[0];
+  if(!isBonus){
+    c.fillStyle=W.sky[0];c.fillRect(0,0,VW,VH);
+    if(art){const scale=Math.max(VW/art.naturalWidth,VH/art.naturalHeight),w=art.naturalWidth*scale,h=art.naturalHeight*scale;c.drawImage(art,(VW-w)/2,(VH-h)*.55,w,h);}
+    else {c.fillStyle='#ffffff';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('Đang tải phong cảnh…',VW/2,VH/2);}
+    return;
+  }
   if(isBonus){
     const gr=c.createLinearGradient(0,0,0,VH);gr.addColorStop(0,'#ffc8dd');gr.addColorStop(1,'#fff0f6');
     c.fillStyle=gr;c.fillRect(0,0,VW,VH);
@@ -1351,7 +1360,7 @@ function drawBoss(B,t){
 
 function drawTile(L,W,v,tx,ty,X,Y,t){
   if(v===1){
-    const grad=c.createLinearGradient(X,Y,X,Y+T);grad.addColorStop(0,L.isBonus?'#ffe4f1':W.ground);grad.addColorStop(1,L.isBonus?'#e8b5dc':W.hill2);c.fillStyle=grad;c.fillRect(X,Y,T,T);c.fillStyle='#ffffff25';for(let j=0;j<3;j++){c.beginPath();c.ellipse(X+7+j*13,Y+20+(j%2)*9,4,2,0,0,7);c.fill()}
+    const colors=[['#f7bd91','#c77c70'],['#b18b57','#69583d'],['#e6a16b','#a34e47'],['#f6e7ff','#b1a3df'],['#51416f','#272747']][W.id-1];const grad=c.createLinearGradient(X,Y,X,Y+T);grad.addColorStop(0,L.isBonus?'#ffe4f1':colors[0]);grad.addColorStop(1,L.isBonus?'#e8b5dc':colors[1]);c.fillStyle=grad;c.fillRect(X,Y,T,T);c.fillStyle='#ffffff25';for(let j=0;j<3;j++){c.beginPath();c.ellipse(X+7+j*13,Y+20+(j%2)*9,4,2,0,0,7);c.fill()}
     if(ty===0||L.g[ty-1][tx]!==1){
       c.fillStyle=L.isBonus?'#fff':W.top;c.fillRect(X,Y,T,12);
       c.fillStyle='rgba(255,255,255,.35)';c.fillRect(X+4,Y+2,T-8,4);
@@ -1391,8 +1400,8 @@ function draw(now){
 
   if(G&&G.state==='clear'&&G.lvl<5&&G.transitionAt){const f=Math.min(1,(now-G.transitionAt)/2200);c.save();c.globalAlpha=.75;c.fillStyle='#fff0dc';c.fillRect(0,0,VW,VH);c.restore();}
   c.save();c.translate(-Math.round(cam),0);
-  // Foreground animated candy props
-  if(!L.isBonus){
+  // Illustrated backgrounds already contain decorative scenery.
+  if(false){
     for(const pr of L.props){
       if(pr.x<cam-80||pr.x>cam+VW+80)continue;
       const sway=Math.sin(t*0.05+pr.x)*4;
