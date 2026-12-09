@@ -360,7 +360,7 @@ body.full.tl .ghint:not([hidden]),body.full.tl .gstick.on{display:block}
       <input type="text" id="fCheer" value="CỐ LÊN NGUYÊN THẢO ƠI, 10 ĐIỂM TIẾNG ANH, LET'S GO!">
       <label class="f" for="fSheet">Link nhận kết quả (Apps Script /exec)</label>
       <input type="url" id="fSheet" placeholder="https://script.google.com/macros/s/…/exec">
-      <label class="f" for="fBase">Địa chỉ web GitHub Pages của bạn</label>
+      <label class="f" for="fBase" id="lBase">Địa chỉ web GitHub Pages của bạn</label>
       <input type="url" id="fBase" value="https://nguyentrang106.github.io/game-on-bai/">
       <div class="acts">
         <button class="btn" id="bTry">🎮 Chơi thử</button>
@@ -659,6 +659,8 @@ function showInfo(){
 $('#setup').addEventListener('input',showInfo);showInfo();
 
 async function copy(text,btn){try{await navigator.clipboard.writeText(text);const o=btn.textContent;btn.textContent='✓ Đã copy';setTimeout(()=>btn.textContent=o,1400)}catch(e){btn.textContent='Bôi đen để copy'}}
+/* On a real website, student links always point to the page the teacher is on (no stale address) */
+if(/^https?:$/.test(location.protocol)){F.base.value=location.origin+location.pathname;F.base.style.display='none';$('#lBase').style.display='none';}
 const baseURL=()=>{let b=F.base.value.trim()||location.href;return b.split('#')[0].split('?')[0]};
 $('#bLink').addEventListener('click',async()=>{const{cfg}=formCfg();const out=$('#out');out.classList.add('on');
   if(!cfg.q.length){$('#linkOut').value='';$('#linkNote').textContent='Chưa có câu hỏi hợp lệ.';return}
@@ -1676,5 +1678,5 @@ function frame(now){
 })();
 }
 </script>
-<div style="position:fixed;bottom:2px;right:6px;font:10px sans-serif;color:#64748b;pointer-events:none;z-index:70">build 20261209-4 · touch</div></body>
+<div style="position:fixed;bottom:2px;right:6px;font:10px sans-serif;color:#64748b;pointer-events:none;z-index:70">build 20261209-5</div></body>
 </html>
