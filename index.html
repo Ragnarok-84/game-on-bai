@@ -2,6 +2,9 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>Game Ôn Bài – Xứ Sở Kẹo & Cầu Vồng</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -210,40 +213,39 @@ pre{background:var(--field);border:2px solid var(--line);border-radius:12px;padd
 .status{font-size:14px;font-weight:700;margin:8px 0}
 @media (pointer:coarse){.pad .mv{display:flex}.pad button{touch-action:none;min-height:44px}.screen canvas{touch-action:none}.pad{flex-wrap:wrap}}
 .pad .pl,.pad .pr,.pad .ps{display:contents}
-/* ===== Mobile play mode (body.mob.playing) ===== */
-body.mob.playing{overflow:hidden;overscroll-behavior:none}
-body.mob.playing #stage{position:fixed;inset:0;z-index:20;padding:0;margin:0;background:#122338}
-body.mob.playing #stage.console{height:100vh;height:100dvh;border-radius:0;border:0;box-shadow:none;margin:0;
+/* ===== Mobile play mode (body.full) ===== */
+body.full{overflow:hidden;overscroll-behavior:none}
+body.full #stage{position:fixed;inset:0;z-index:20;padding:0;margin:0;background:#122338}
+body.full #stage.console{height:100vh;height:100dvh;border-radius:0;border:0;box-shadow:none;margin:0;
   padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left));
   display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
-body.mob.playing #stage .hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 2px;gap:4px;font-size:11.5px;flex:none}
-body.mob.playing #stage .hud::-webkit-scrollbar{display:none}
-body.mob.playing #stage .hud .pill{padding:1px 7px;white-space:nowrap;flex:none}
-body.mob.playing #stage .hud .ebar{width:56px;height:11px}
-body.mob.playing #stage .screen{flex:1;min-height:0;min-width:0;border:0;border-radius:10px;background:#122338;display:flex;align-items:center;justify-content:center}
-body.mob.playing #stage .screen canvas{aspect-ratio:auto;border-radius:10px}
-body.mob.playing #stage .pad{margin:0;flex:none;flex-wrap:nowrap;align-items:flex-end;justify-content:space-between;gap:8px}
-body.mob.playing #stage .pad .keys,body.mob.playing #stage .pad>.sp{display:none}
-body.mob.playing #stage .pad .pl{display:flex;gap:10px;align-items:center}
-body.mob.playing #stage .pad .pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
-body.mob.playing #stage .pad .ps{display:flex;gap:6px}
-body.mob.playing #stage .pad .small{min-height:36px;padding:0 10px}
-body.mob.playing #stage .pad .mv{width:64px;height:64px;font-size:24px}
-body.mob.playing #stage .pad .jump{min-width:80px;height:64px}
-body.mob.playing #stage .pad .ans,body.mob.playing #stage .pad .fire{min-height:50px}
+body.full #stage .hud{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:0 2px;gap:4px;font-size:11.5px;flex:none}
+body.full #stage .hud::-webkit-scrollbar{display:none}
+body.full #stage .hud .pill{padding:1px 7px;white-space:nowrap;flex:none}
+body.full #stage .hud .ebar{width:56px;height:11px}
+body.full #stage .screen{flex:1;min-height:0;min-width:0;border:0;border-radius:10px;background:#122338;display:flex;align-items:center;justify-content:center}
+body.full #stage .screen canvas{aspect-ratio:auto;border-radius:10px}
+body.full #stage .pad{margin:0;flex:none;flex-wrap:nowrap;align-items:flex-end;justify-content:space-between;gap:8px}
+body.full.mob #stage .pad .keys{display:none}body.full.mob #stage .pad>.sp{display:none}
+body.full #stage .pad .pl{display:flex;gap:10px;align-items:center}
+body.full #stage .pad .pr{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:flex-end}
+body.full #stage .pad .ps{display:flex;gap:6px}
+body.full #stage .pad .small{min-height:36px;padding:0 10px}
+body.full #stage .pad .mv{width:64px;height:64px;font-size:24px}
+body.full #stage .pad .jump{min-width:80px;height:64px}
+body.full #stage .pad .ans,body.full #stage .pad .fire{min-height:50px}
 /* landscape: controls in side columns so nothing covers the game */
-@media (orientation:portrait){body.mob.playing #stage .hud{flex-wrap:wrap;justify-content:center;overflow:visible}body.mob.playing #stage .hud>.sp{display:none}}
+@media (orientation:portrait){body.full #stage .hud{flex-wrap:wrap;justify-content:center;overflow:visible}body.full #stage .hud>.sp{display:none}}
 /* landscape on phone: touch gestures instead of move/jump buttons; remaining buttons go up into the HUD row */
-@media (orientation:landscape){
-  body.mob.playing #stage.console{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:6px;row-gap:3px}
-  body.mob.playing #stage .hud{grid-column:1;grid-row:1;min-width:0;align-items:center}
-  body.mob.playing #stage .screen{grid-column:1/3;grid-row:2}
-  body.mob.playing #stage .pad{display:contents}
-  body.mob.playing #stage .pad .pl,body.mob.playing #stage .pad .jump{display:none}
-  body.mob.playing #stage .pad .pr{grid-column:2;grid-row:1;flex-wrap:nowrap;gap:4px;align-items:center}
-  body.mob.playing #stage .pad .ps{gap:4px}
-  body.mob.playing #stage .pad .pr button{min-height:30px;height:30px;min-width:0;padding:0 9px;font-size:12.5px;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
-}
+  body.full.tl #stage.console{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(0,1fr);column-gap:6px;row-gap:3px}
+  body.full.tl #stage .hud{grid-column:1;grid-row:1;min-width:0;align-items:center}
+  body.full.tl #stage .screen{grid-column:1/3;grid-row:2}
+  body.full.tl #stage .pad{display:contents}
+  body.full.tl #stage .pad .pl,body.full.tl #stage .pad .jump{display:none}
+  body.full.tl #stage .pad .pr{grid-column:2;grid-row:1;flex-wrap:nowrap;gap:4px;align-items:center}
+  body.full.tl #stage .pad .ps{gap:4px}
+  body.full.tl #stage .pad .pr button{min-height:30px;height:30px;min-width:0;padding:0 9px;font-size:12.5px;border-radius:10px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+body.full:not(.mob) #stage.console{padding:8px 14px 14px;gap:8px}
 .ghint{position:absolute;inset:0;display:none;pointer-events:none;z-index:3}
 .ghint>div{position:absolute;top:0;bottom:0;width:50%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:14%;color:#fff;font-weight:800;font-size:15px;text-shadow:0 2px 4px rgba(0,0,0,.6);background:rgba(16,38,64,.28);transition:opacity .6s}
 .ghint>div:first-child{left:0;border-right:2px dashed rgba(255,255,255,.55)}
@@ -251,7 +253,7 @@ body.mob.playing #stage .pad .ans,body.mob.playing #stage .pad .fire{min-height:
 .ghint.fade>div{opacity:0}
 .gstick{position:absolute;width:96px;height:96px;margin:-48px 0 0 -48px;border-radius:50%;border:3px solid rgba(255,255,255,.55);background:rgba(255,255,255,.12);pointer-events:none;display:none;z-index:4}
 .gstick i{position:absolute;left:50%;top:50%;width:42px;height:42px;margin:-21px 0 0 -21px;border-radius:50%;background:rgba(255,255,255,.75)}
-body.tl.playing .ghint:not([hidden]),body.tl.playing .gstick.on{display:block}
+body.full.tl .ghint:not([hidden]),body.full.tl .gstick.on{display:block}
 </style>
 </head>
 <body>
@@ -677,7 +679,23 @@ $('#bCopyLink2').addEventListener('click',e=>{$('#linkOut2').select();copy($('#l
 function beep(f,d,type,v){if(!AC||!sound)return;try{const o=AC.createOscillator(),gn=AC.createGain();o.type=type||'square';o.frequency.setValueAtTime(f,AC.currentTime);gn.gain.setValueAtTime(v||0.04,AC.currentTime);gn.gain.exponentialRampToValueAtTime(0.0001,AC.currentTime+d);o.connect(gn).connect(AC.destination);o.start();o.stop(AC.currentTime+d)}catch(e){}}
 $('#bSnd').textContent=sound?'🔊':'🔇';
 $('#bSnd').addEventListener('click',()=>{sound=!sound;store.set('qg_snd',sound?'1':'0');$('#bSnd').textContent=sound?'🔊':'🔇'});
-$('#bFs').addEventListener('click',()=>{const el=$('#stage');if(!document.fullscreenElement)el.requestFullscreen&&el.requestFullscreen().catch(()=>{});else document.exitFullscreen&&document.exitFullscreen()});
+/* Fullscreen: whole page (so question dialogs stay visible); iPhone Safari has no API -> CSS fallback */
+const fsEl=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const isFs=()=>!!fsEl()||document.body.classList.contains('pfs');
+function syncFsBtn(){const on=isFs();$('#bFs').textContent=on?'🗗':'⛶';$('#bFs').title=on?'Thoát toàn màn hình':'Toàn màn hình';}
+$('#bFs').addEventListener('click',()=>{
+  const d=document.documentElement,b=document.body;
+  if(isFs()){
+    if(fsEl())(document.exitFullscreen||document.webkitExitFullscreen).call(document);
+    b.classList.remove('pfs');
+  }else{
+    const req=d.requestFullscreen||d.webkitRequestFullscreen;
+    if(req){try{const r=req.call(d,{navigationUI:'hide'});r&&r.catch&&r.catch(()=>b.classList.add('pfs'));}catch(_){b.classList.add('pfs')}}
+    else b.classList.add('pfs');
+  }
+  setTimeout(syncFsBtn,150);
+});
+['fullscreenchange','webkitfullscreenchange'].forEach(t=>document.addEventListener(t,syncFsBtn));
 
 /* ---------- LEVEL GENERATOR (5 THEMED WORLDS + BONUS ROOM) ---------- */
 let VW=960;const cv=$('#cv'),c=cv.getContext('2d'),VH=520,T=40,ROWS=13;
@@ -1252,9 +1270,9 @@ const worldArt=[["Phong cảnh kẹo ngọt pastel mộng mơ-1.png","Xứ 
 const touchLayout=()=>matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<820||navigator.maxTouchPoints>0&&innerWidth<1100;
 /* Mobile: the canvas fills the free space; the visible world width (VW) follows the screen shape, height stays 13 rows */
 function fitView(){
-  const mob=touchLayout();document.body.classList.toggle('mob',mob);document.body.classList.toggle('tl',mob&&innerWidth>innerHeight);
+  const mob=touchLayout();document.body.classList.toggle('mob',mob);document.body.classList.toggle('tl',mob&&innerWidth>innerHeight);const full=isFs()||mob&&document.body.classList.contains('playing');document.body.classList.toggle('full',full);
   const box=$('#screenBox');
-  if(!(mob&&document.body.classList.contains('playing'))){if(VW!==960||cv.style.height){VW=960;cv.style.width='';cv.style.height='';}return;}
+  if(!full){if(VW!==960||cv.style.height){VW=960;cv.style.width='';cv.style.height='';}return;}
   const bw=box.clientWidth,bh=box.clientHeight;if(!bw||!bh)return;
   VW=Math.round(Math.max(bh>bw?440:520,Math.min(1400,VH*bw/bh)));
   const h=Math.min(bh,bw*VH/VW),w=h*VW/VH,ws=Math.floor(w)+'px',hs=Math.floor(h)+'px';
