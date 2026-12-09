@@ -1283,7 +1283,7 @@ function scenery(W,cam,t){
 }
 
 const femaleHero=new Image();femaleHero.src='data:image/webp;base64,UklGRjgEAABXRUJQVlA4WAoAAAAQAAAAIwAAJQAAQUxQSCYCAAABkHVtkyHJ2r9Y27Zt27yzvVe2bdu2bdu2bdvblREVF12TNYqICYBvIiJEhpSucOkcMcImffdDb/463063Txg6yQrUX7l/3StVdcVVvZwnFOKNevLLVVVlFhFh1iMxfNFCdUXY00vcFtH8VPrHhllELFi+nJ+X36r0M9ewL3ZV3xSwSHxVDfvwZNbRFo3U8WDxyWoagUIY7SH+3WO1YdkzlFjbwTb7czXM7Eu0uRVqvJbQ0FupbRInRSsOBb2ZA7Z9h6J+qOyC9ex/e5+yMSyqroWrA0A2HVU54DhGd2z8JcwiwiK6Pj6sk55Wx6jqhripdngwixkbAz7Tzb//dPuCLrEq3WUOEmH3aBKQFQHJUkcDSj5UwywerPVBZAMigFIv+MqGbdYQkCQhKAQQIcpcMU4Qe0mge5GmF05mA4UAIsqyQW2EWX5+Ftad8WETBZUWPxIrFjGO+VbaAkRRkOC02rFhY3RNFBB5gQi5P4gXexrDbDhQxwZA2qfqCgebIHWVjdEHyWBDqLrl9d8AM/8JsPyYe+n5a5cN/69rBQKytP8p8m3iF9HzceOlSDNJ2ZHPRWBNwFRhvVT/q+iJWAAS7H4bMP9K2gEZPrKjF6YZIx8zAYR4ZR7/GRuNfJT87Ti6fbo45nc1AERRSpaNQgQispisjuNe3CaBAD/OBIAIAAFEsNyjqvr5qAZXgS3BtuKyPQf2jc3dbt7WjQMTWlkTQFGjIDQBVlA4IOwBAACQCgCdASokACYAPw16rFAsKKQirjgOYYAhiWwAuzPBgFHKba+7L/QA/QDrRPKjaLA1eWZpmGfCBk56WYZDgzMm2IQoUyMgdHsR8wjs6/xQg6nx4UMkGjdk0ugN0ngA/stZAfUZ/xdmdxfgFpiFb6Nl5h4w6i5l/Kwi43C3bf0v7i7f0TBYSbB+lMlQINrUrXe38/WX1//8ekKXOfMz5pusdW3w/QeqF/CIOCQOVk0J8hChR47WaJJkcrWS+v5KbcDQL/yyHqMSXaxUWNL5njaJQTTZ/u0FCJhmIbAWsLOZNJiUUVHLtng2Jwlk2DOIz324T8M7bw0C34zD76YPWTnbaSLoj5g/2JNsk2qBfOiskV5wQZiAu37OTBlDs2q0mgtiyfaPxr/EOzGOoNPK4dBMDvlZA7wFph08F+qBKADGTQeKJxKYpc+ed5VyMHNZ9P/+mXR6K0D6DLze4z5SL0/8Gty2Jr/1B5WMD3XHf/Ygw0MdLKknZs2bE7fAabi1BZsiPxaR/hhvXcbj/j4YMqzZyG0sOn25zXmwvqCjknvjc9ZCHFSb58T9WymA9nRX8icsXy6+5152vRHz7Z9ltbUVdOavrVD+/zTIhCwAeXMuquNfsAadDTiIu17c8UJL33/js5d8+/scmJnYAAA=';
-const heroAtlas=new Image();heroAtlas.src='assets/characters/hero/hero_spritesheet.png';
+const heroAtlas=new Image();heroAtlas.src='hero_spritesheet.png';
 function drawHero(x,y,dir,col,t,run,air,sc,fire,shield,magnet){
   c.save();c.translate(Math.round(x+13),Math.round(y));
   // Magnet aura
@@ -1304,7 +1304,7 @@ function drawHero(x,y,dir,col,t,run,air,sc,fire,shield,magnet){
     else if(G.tick-(G.heroShotAt??-999)<20){row=3;frame=Math.min(4,Math.floor((G.tick-G.heroShotAt)/4));}
     else if(air){row=2;frame=G.p.vy<-5?1:G.p.vy<0?2:G.p.vy<5?3:4;}
     else if(run){row=1;frame=Math.floor(t/5)%6;}
-    c.drawImage(heroAtlas,frame*192,row*192,192,192,-29,-22,58,58);c.restore();return;
+    c.drawImage(heroAtlas,frame*192,row*192,192,192,-36,-36,72,72);c.restore();return;
   }
   if(femaleHero.complete&&femaleHero.naturalWidth){c.translate(0,36);if(run&&!air)c.rotate(Math.sin(t*.45)*.09);c.drawImage(femaleHero,-22,-44,44,44);c.restore();return;}
   const sw=run&&!air?Math.sin(t*0.45)*5.5:0;
@@ -1393,6 +1393,7 @@ function drawItem(it,t){
 }
 
 function draw(now){
+  const dpr=Math.min(3,Math.max(1,window.devicePixelRatio||1));const rect=cv.getBoundingClientRect();const scale=Math.max(1,dpr*Math.min(rect.width/VW||1,rect.height/VH||1));const bw=Math.round(VW*scale),bh=Math.round(VH*scale);if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}c.setTransform(bw/VW,0,0,bh/VH,0,0);c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   const t=now/16.67, L=G?G.L:demo.L, cam=G?G.cam:demo.cam, lvl=G?G.lvl:1;
   const W=WORLDS[(lvl-1)%5];
   drawWorldBG(W,cam,t,L.isBonus);
