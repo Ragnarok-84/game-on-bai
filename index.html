@@ -695,12 +695,15 @@ function genLevel(lvl,d){
     }
   }
 
+  const rides=[],portals=[];
+  if(lvl===2||lvl===5){for(let a=14;a<endX-5;a+=14){let x=a*T;rides.push({x,y:8*T,baseX:x,baseY:8*T,w:72,h:16,phase:a,kind:lvl===2?'citrus':'gear'});}}
+  if(lvl===4){for(let a=18;a<endX-12;a+=24){portals.push({x:a*T,y:11*T-48,to:(a+8)*T});}}
   let boss=null;
   if(lvl===5){
     // Flat Boss Arena at the end of Stage 5
     boss={x:(W-10)*T,y:11*T-76,w:72,h:76,hp:5,maxHp:5,vx:-1.8,vy:0,hopT:60,shootT:110,inv:0,orbs:[],dead:0,arenaX:(W-22)*T};
   }
-  return{g,w:W,en,co,items,bridges,bubbles,vines,props,fx:W-8,boss};
+  return{g,w:W,en,co,items,bridges,bubbles,vines,props,rides,portals,fx:W-8,boss};
 }
 
 function genBonus(){
@@ -869,7 +872,10 @@ function step(){
   if(K.jBuf>0){K.jBuf--;if(p.coy>0){p.vy=-11.6;p.coy=0;K.jBuf=0;beep(540,0.08,'sine')}}
   p.vy+=(K.j&&p.vy<0)?0.44:0.98;if(p.vy>14)p.vy=14;
   p.x+=p.vx;if(colX(L,p))p.vx=0;if(p.x<0)p.x=0;
+  const oldFoot=p.y+p.h;
   p.y+=p.vy;colY(L,p,true);
+  for(const a of L.rides||[]){const ox=a.x,oy=a.y;a.x=a.baseX+Math.sin(G.tick*.025+a.phase)*55;a.y=a.baseY+Math.cos(G.tick*.022+a.phase)*32; if(p.vy>=0&&oldFoot<=oy+10&&p.y+p.h>=a.y&&p.x+p.w>ox&&p.x<ox+a.w){p.x+=a.x-ox;p.y=a.y-p.h;p.vy=0;p.ground=true;}}
+  for(const a of L.portals||[]){if(K.j&&Math.abs(p.x+13-a.x)<30&&Math.abs(p.y+p.h-(a.y+48))<55){p.x=a.to;p.y=7*T;p.vy=-5;p.inv=60;K.j=false;spawnFirework(p.x,p.y);break;}}
 
   // Bridges (Stage 3)
   for(const b of L.bridges){
@@ -881,9 +887,9 @@ function step(){
   }
   // Bubbles (Stage 4)
   for(const bb of L.bubbles){
-    if(bb.pop>0){bb.pop--;continue}
+    if(bb.pop>0){bb.pop--;continue} if(bb.timer>0&&--bb.timer===0){bb.pop=120;continue}
     if(p.vy>0 && Math.hypot((p.x+13)-bb.x,(p.y+p.h)-bb.y)<bb.r+12){
-      p.vy=-13.5;bb.pop=120;beep(720,0.1,'sine');
+      p.vy=-13.5;bb.timer=90;beep(720,0.1,'sine');
       G.parts.push({x:bb.x,y:bb.y,vx:0,vy:-1,life:25,k:'txt',s:'Pop!',c:'#a0c4ff'});
     }
   }
@@ -900,7 +906,7 @@ function step(){
     if(o.t)continue;
     if(G.magnet>0){
       const dx=(p.x+13)-o.x, dy=(p.y+18)-o.y, dist=Math.hypot(dx,dy);
-      if(dist<190){o.x+=dx/dist*7;o.y+=dy/dist*7}
+      if(dist>0&&dist<190){o.x+=dx/dist*7;o.y+=dy/dist*7}
     }
     if(Math.abs(o.x-(p.x+13))<22&&Math.abs(o.y-(p.y+18))<28){
       o.t=1;G.coins++;G.score+=10*mult;beep(1180,0.07,'sine');
@@ -950,7 +956,7 @@ function step(){
     if(it.vx){it.vy=Math.min(it.vy+0.6,12);it.x+=it.vx;if(colX(L,it))it.vx*=-1;it.y+=it.vy;colY(L,it,false)}
     if(p.x<it.x+it.w&&p.x+p.w>it.x&&p.y<it.y+it.h&&p.y+p.h>it.y){
       it.got=1;G.score+=150;let msg='+150';
-      if(it.k==='mush'){if(!G.big){G.big=true;p.y-=8;p.h=54}msg='🍄 Nấm Khổng Lồ!'}
+      if(it.k==='mush'){if(!G.big){G.big=true;p.y-=18;p.h=54}msg='🍄 Nấm Khổng Lồ!'}
       else if(it.k==='flower'){G.fire=true;$('#bFire').hidden=false;msg='🍬 Súng Kẹo (F)!'}
       else if(it.k==='star'){G.star=480;msg='⭐ Sao Cầu Vồng!'}
       else if(it.k==='shield'){G.shield=true;msg='🫧 Khiên Bong Bóng!'}
@@ -995,18 +1001,18 @@ function step(){
   // Goal check
   if(L.isBonus && p.x>L.fx*T){exitBonus();return}
   if(!L.isBonus && G.lvl<5 && p.x>L.fx*T){
-    G.state='clear';G.score+=500;G.tip=TIPS[Math.floor(Math.random()*TIPS.length)];G.fb=[];
+    G.state='clear';G.transitionAt=performance.now();G.score+=500;G.tip=TIPS[Math.floor(Math.random()*TIPS.length)];G.fb=[];
     [660,880,1100].forEach((f,i)=>setTimeout(()=>beep(f,0.14,'triangle'),i*110));
     setTimeout(()=>{
       if(G&&G.state==='clear'){
         G.lvl++;G.L=genLevel(G.lvl,cfg.d);G.p=newPlayer(G.big);G.cam=0;G.parts=[];G.state='play';
       }
-    },1800);
+    },2200);
   }
 }
 
-function damageBoss(dmg){
-  const B=G.L.boss;if(!B||B.dead||B.inv>0)return;
+function damageBoss(dmg,quiz=false){
+  const B=G.L.boss;if(!B||B.dead||(!quiz&&B.inv>0))return;
   B.hp-=dmg;B.inv=35;beep(260,0.15,'sawtooth');spawnFirework(B.x+B.w/2,B.y+24);
   G.parts.push({x:B.x+B.w/2,y:B.y-12,vx:0,vy:-1.2,life:45,k:'txt',s:'-'+dmg+' 💥',c:'#FEE440'});
   if(B.hp<=0){
@@ -1063,7 +1069,7 @@ function pickAns(btn){
     else if(G.streak===5){G.shield=true;bonusTxt+=' · 🫧 Thưởng Khiên Bong Bóng!'}
     else if(G.streak===8){bonusTxt+=' · 🔥 Nhân đôi điểm (x2)!'}
     if(G.lvl===5 && G.L.boss && !G.L.boss.dead){
-      damageBoss(1);bonusTxt+=' · 🎆 Siêu Pháo Hoa trúng Boss!';
+      damageBoss(1,true);bonusTxt+=' · 🎆 Siêu Pháo Hoa trúng Boss!';
     }
     beep(784,0.09,'triangle');setTimeout(()=>beep(1046,0.14,'triangle'),90);
     fb.innerHTML=`<strong style="color:var(--ok)">✅ Chính xác! +${cfg.e} ⚡${bonusTxt}</strong>`+(Q.x?`<div class="exp">📖 ${rich(Q.x)}</div>`:'');
@@ -1379,6 +1385,7 @@ function draw(now){
   drawWorldBG(W,cam,t,L.isBonus);
   if(!L.isBonus)scenery(W,cam,t);
 
+  if(G&&G.state==='clear'&&G.lvl<5&&G.transitionAt){const f=Math.min(1,(now-G.transitionAt)/2200);c.save();c.globalAlpha=.75;c.fillStyle='#fff0dc';c.fillRect(0,0,VW,VH);c.restore();}
   c.save();c.translate(-Math.round(cam),0);
   // Foreground animated candy props
   if(!L.isBonus){
@@ -1427,12 +1434,20 @@ function draw(now){
     c.beginPath();c.arc(bb.x,by,bb.r,0,7);c.fill();c.stroke();
   }
 
+  // Interactive citrus rafts, rotating neon gears and cloud portals
+  for(const a of L.rides||[]){
+    c.save();c.translate(a.x+a.w/2,a.y+8);
+    if(a.kind==='citrus'){c.fillStyle='#ffb443';c.strokeStyle='#fff0a8';c.lineWidth=3;c.beginPath();c.ellipse(0,0,36,12,0,0,7);c.fill();c.stroke();c.strokeStyle='#fff7d5';for(let j=-2;j<=2;j++){c.beginPath();c.moveTo(0,0);c.lineTo(j*13,-9);c.stroke()}}
+    else{c.rotate(t*.045);c.strokeStyle='#79f4ff';c.shadowColor='#f69bff';c.shadowBlur=12;c.lineWidth=5;c.beginPath();c.arc(0,0,24,0,7);c.stroke();for(let j=0;j<10;j++){c.rotate(Math.PI/5);c.fillStyle='#f69bff';c.fillRect(-5,-34,10,10)}}
+    c.restore();
+  }
+  for(const a of L.portals||[]){c.fillStyle='#267b51';rr(a.x-22,a.y,44,48,7);c.fill();c.fillStyle='#69d88a';rr(a.x-27,a.y,54,13,5);c.fill();c.fillStyle='#fff';c.font='bold 12px sans-serif';c.textAlign='center';c.fillText('↑ PORTAL',a.x,a.y-8)}
   // Goal Flag / Portal
   const fx=L.fx*T+16;
   if(!L.isBonus && lvl<5){
     c.fillStyle='#fff';c.fillRect(fx,3*T,6,8*T);
     c.fillStyle='#ffd13b';c.beginPath();c.arc(fx+3,3*T,8,0,7);c.fill();
-    const wv=Math.sin(t*0.16)*6;
+    const wv=Math.sin(t*0.16)*6; if(lvl>1){c.font='64px sans-serif';c.textAlign='center';c.fillText(['','🌼','🎈','🌈'][lvl-1],fx,3*T-12);}
     c.fillStyle='#ff5a79';c.beginPath();c.moveTo(fx+6,3*T+8);c.quadraticCurveTo(fx+32,3*T+14+wv,fx+60,3*T+24+wv);c.lineTo(fx+6,3*T+44);c.fill();
   }
 
