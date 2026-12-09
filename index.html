@@ -1174,7 +1174,7 @@ function smilingCloud(x,y,s,t){
   c.restore();
 }
 
-const worldArt=[["Phong cảnh kẹo ngọt pastel mộng mơ-1.png","Xứ sở kẹo ngọt kỳ diệu-1.png"],["Khu rừng cam tươi sáng bên thác nước-2.png","Phong cảnh rừng cam chanh kỳ ảo-3.png"],["Hẻm Núi Hoàng Hôn Ngọt Ngào-4.png","Hẻm núi hoàng hôn rực rỡ đầy quả mọng-3.png"],["Vương quốc lâu đài giữa mây trời-4.png","Vương quốc mây cầu vồng kỳ ảo-5.png"],["Lâu đài neon giữa tiệc pháo hoa-5.png"]].map(paths=>paths.map(path=>{const im=new Image();im.src='./'+encodeURIComponent(path);return im;}));
+const worldArt=[["Phong cảnh kẹo ngọt pastel mộng mơ-1.png","Xứ sở kẹo ngọt kỳ diệu-1.png"],["Khu rừng cam tươi sáng bên thác nước-2.png","Phong cảnh rừng cam chanh kỳ ảo-3.png"],["Hẻm Núi Hoàng Hôn Ngọt Ngào-4.png","Hẻm núi hoàng hôn rực rỡ đầy quả mọng-3.png"],["Vương quốc lâu đài giữa mây trời-4.png","Vương quốc mây cầu vồng kỳ ảo-5.png"],["Lâu đài neon giữa tiệc pháo hoa-5.png"]].map(paths=>paths.map(path=>{const im=new Image();const raw='https://raw.githubusercontent.com/nguyentrang106/game-on-bai/main/';let attempt=0;const urls=[raw+encodeURIComponent(path), './'+encodeURIComponent(path),raw+encodeURIComponent(path.normalize('NFC'))];im.onerror=()=>{if(++attempt<urls.length)im.src=urls[attempt];};im.src=urls[0];return im;}));
 const touchLayout=()=>matchMedia('(pointer: coarse)').matches||navigator.maxTouchPoints>0&&innerWidth<1100;
 function drawWorldBG(W,cam,t,isBonus){
   const portrait=touchLayout()&&innerHeight>innerWidth;
@@ -1183,7 +1183,7 @@ function drawWorldBG(W,cam,t,isBonus){
   if(!isBonus){
     c.fillStyle=W.sky[0];c.fillRect(0,0,VW,VH);
     if(art){const scale=Math.max(VW/art.naturalWidth,VH/art.naturalHeight),w=art.naturalWidth*scale,h=art.naturalHeight*scale;c.drawImage(art,(VW-w)/2,(VH-h)*.55,w,h);}
-    else {c.fillStyle='#ffffff';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('Đang tải phong cảnh…',VW/2,VH/2);}
+    else {c.fillStyle='#ffffff';c.font='bold 18px sans-serif';c.textAlign='center';c.fillText('PNG background: đang tải hoặc lỗi ảnh',VW/2,VH/2);}
     return;
   }
   if(isBonus){
@@ -1561,5 +1561,5 @@ function frame(now){
 })();
 }
 </script>
-</body>
+<div style="position:fixed;bottom:2px;right:6px;font:10px sans-serif;color:#64748b;pointer-events:none">PNG build 20261209-2</div></body>
 </html>
